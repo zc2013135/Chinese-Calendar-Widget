@@ -1,0 +1,306 @@
+/* =========================================================
+   Chinese Calendar Widget — 核心样式
+   ---------------------------------------------------------
+   方形的中文日历卡片：上方大号公历日号，下方一周进度条、
+   农历，以及年 / 月 / 日三柱干支。
+
+   尺寸：内部尺寸由 --cw-size（正方形边长）等比推导，改一个数
+        即整体缩放；边长 <= 180px 时自动切换为 px 定值的紧凑
+        排版，适合侧栏小格子。
+
+   配色：改 --cw-* 变量即可。也支持父级 [data-theme='dark']
+        或卡片自身加 .cw-dk 切换到暗色。
+   ========================================================= */
+
+.cw{
+  /* ── 可配置项 ── */
+  --cw-size: 300px;               /* 正方形边长 */
+  --cw-accent: #E35B54;           /* 主色：日号 · 今日 · 月柱 */
+  --cw-face:   #FFFFFF;           /* 上半底色 */
+  --cw-panel:  #F8F8F8;           /* 下半底色 */
+  --cw-ink:      #0F172A;         /* 正文色 */
+  --cw-ink-soft: rgba(15,23,42,.50);
+
+  /* ── 内部实现（一般无需修改） ── */
+  --u: calc(var(--cw-size) / 30); /* 1em = 边长的 1/30 */
+  width:  var(--cw-size);
+  height: var(--cw-size);
+  font-size: var(--u);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "HarmonyOS Sans SC",
+               "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: calc(var(--cw-size) * 0.087);   /* 圆角随尺寸等比缩放 */
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(99,99,99,.2);
+  background: var(--cw-panel);
+  color: var(--cw-ink);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  container-type: inline-size;
+}
+
+/* ── 上半：白底，日号主场 ── */
+.cw-top{
+  flex:0 0 48%;
+  background:var(--cw-face);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding-top:.2em;
+}
+.cw-cap{
+  font-size:1.1em;
+  letter-spacing:.16em;
+  text-indent:.16em;
+  color:var(--cw-ink-soft);
+  margin-bottom:.38em;
+  white-space:nowrap;
+}
+.cw-day{
+  font-size:10.2em;      /* 去掉星期行后，日号可以更饱满地撑起上半区 */
+  line-height:.88;
+  font-weight:500;
+  letter-spacing:-.025em;
+  color:var(--cw-accent);
+}
+/* 星期行已去掉：一周进度条里已表达「今天是周几」，
+   省下的高度让给日号与下半面板 */
+.cw-week{display:none;}
+
+/* ── 下半：浅灰面板 = 左信息 + 右干支印章 ── */
+.cw-panel{
+  flex:1;
+  display:flex;
+  align-items:center;
+  gap:1.2em;
+  padding:0 1.9em .3em 2.1em;
+}
+.cw-info{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.cw-strip{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  justify-items:center;
+  align-items:center;
+  margin-bottom:.95em;
+}
+.cw-strip span{
+  /* 固定成正方形，不让 grid 的 1fr 把圆圈拉宽 */
+  inline-size:2.45em;
+  block-size:2.45em;
+  aspect-ratio:1 / 1;
+  flex:none;
+  display:grid;
+  place-items:center;
+  justify-self:center;
+  border-radius:50%;
+  font-size:1.06em;
+  color:var(--cw-ink-soft);
+  transition:background .22s ease,color .22s ease;
+}
+.cw-strip span.on{
+  background:var(--cw-accent);
+  color:#fff;
+  font-weight:600;
+}
+.cw-rule{
+  height:1px;
+  background:linear-gradient(90deg,rgba(15,23,42,.10),rgba(15,23,42,.10) 62%,rgba(15,23,42,0));
+  margin-bottom:.85em;
+}
+.cw-date{
+  display:flex;
+  flex-direction:column;
+  gap:.26em;
+}
+.cw-date .g{
+  font-size:1.26em;
+  letter-spacing:.01em;
+  color:var(--cw-ink);
+  white-space:nowrap;
+}
+.cw-date .l{
+  font-size:1.28em;
+  letter-spacing:.06em;
+  color:var(--cw-ink-soft);
+  white-space:nowrap;
+}
+
+/* ── 干支印章：竖排三柱 ── */
+.cw-gz{
+  flex:0 0 auto;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.58em;
+  padding-left:1.05em;
+}
+/* 分隔线不顶到底，留出圆角呼吸空间 */
+.cw-gz::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:18%;
+  height:64%;
+  width:1px;
+  background:linear-gradient(180deg,rgba(15,23,42,0),rgba(15,23,42,.10) 22%,rgba(15,23,42,.10) 78%,rgba(15,23,42,0));
+}
+.cw-gz-col{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:.36em;
+}
+.cw-gz-col .pill{
+  writing-mode:vertical-rl;
+  text-orientation:upright;
+  font-size:1.24em;
+  line-height:1;
+  letter-spacing:.1em;
+  padding:.44em .26em;
+  border-radius:.42em;
+  background:rgba(15,23,42,.05);
+  color:var(--cw-ink);
+  font-weight:500;
+  white-space:nowrap;
+}
+.cw-gz-col .tag{
+  font-size:.88em;
+  letter-spacing:.1em;
+  text-indent:.1em;
+  color:var(--cw-ink-soft);
+}
+/* 红色方框落在「月」柱上：月建是当月的主气，视觉上也最居中 */
+.cw-gz-col.is-month .pill{
+  background:var(--cw-accent);
+  color:#fff;
+}
+.cw-gz-col.is-month .tag{color:var(--cw-accent);}
+
+/* ── 中等尺寸：边长 180~239px，压缩留白但保留全部信息 ── */
+@container (max-width: 239px){
+  .cw-panel{gap:.9em;padding:0 1.5em .4em 1.6em;}
+  .cw-strip{margin-bottom:.6em;}
+  .cw-strip span{width:2.2em;height:2.2em;font-size:.98em;}
+  .cw-rule{margin-bottom:.55em;}
+  .cw-date .l{font-size:1.22em;}
+  .cw-gz{gap:.42em;padding-left:.85em;}
+  .cw-gz-col .pill{font-size:1.3em;padding:.38em .22em;}
+  .cw-gz-col .tag{font-size:.9em;}
+}
+/* ── 暗色主题：跟随 [data-theme='dark'] 或 .cw-dk ── */
+/* 三种触发方式任选：
+   1) 页面根节点带 data-theme='dark'（多数博客主题的约定）
+   2) .cw 自身带 data-theme='dark'
+   3) .cw 自身加 .cw-dk 类 */
+[data-theme='dark'] .cw,
+.cw[data-theme='dark'],
+.cw.cw-dk{
+  --cw-face:  #222734;
+  --cw-panel: #1c2029;
+  --cw-ink:      #e8eaed;
+  --cw-ink-soft: rgba(232,234,237,.55);
+  --cw-shadow: 0 2px 8px rgba(0,0,0,.35);
+}
+[data-theme='dark'] .cw .cw-rule,
+.cw[data-theme='dark'] .cw-rule,
+.cw.cw-dk .cw-rule{
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.12) 60%,rgba(255,255,255,.12) 100%);
+}
+[data-theme='dark'] .cw .cw-gz::before,
+.cw[data-theme='dark'] .cw-gz::before,
+.cw.cw-dk .cw-gz::before{
+  background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.12) 22%,rgba(255,255,255,.12) 78%,rgba(255,255,255,0));
+}
+[data-theme='dark'] .cw .cw-gz-col .pill,
+.cw[data-theme='dark'] .cw-gz-col .pill,
+.cw.cw-dk .cw-gz-col .pill{
+  background:rgba(255,255,255,.09);
+  color:#e8eaed;
+}
+/* 月柱印章在暗色下仍用主色 */
+[data-theme='dark'] .cw .cw-gz-col.is-month .pill,
+.cw[data-theme='dark'] .cw-gz-col.is-month .pill,
+.cw.cw-dk .cw-gz-col.is-month .pill{
+  background:var(--cw-accent);
+  color:#fff;
+}
+/* 暗色下主色日号略提亮，保证对比 */
+[data-theme='dark'] .cw .cw-day,
+.cw[data-theme='dark'] .cw-day,
+.cw.cw-dk .cw-day{
+  color:#f0706a;
+}
+
+/* ── 紧凑版：边长 ≤ 180px ──
+   侧栏四宫格实测 137×137（移动端 ≈124）。这一档改用 px 定位，
+   不再走 1em = 边长/30 的比例：137px 下 1em 只剩 4.5px，一行字都排不开。
+   公历行已去掉（上方大日号已表达日期），这里只留农历。 */
+@container (max-width: 180px){
+  /* 紧凑档要保留一周条与分隔线（信息量优先） */
+
+  .cw-top{flex:0 0 40%;padding-top:0;}
+  .cw-cap{font-size:8.5px;letter-spacing:.06em;text-indent:.06em;margin-bottom:2px;}
+  .cw-day{font-size:52px;line-height:.88;font-weight:500;letter-spacing:-.025em;}
+
+  /* 下半三行：一周条 / 农历 / 干支，去掉星期后间距可以从容些 */
+  .cw-panel{
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:center;
+    gap:5px;
+    padding:0 9px 3px;
+  }
+  .cw-info{flex:0 0 auto;width:100%;}
+
+  .cw-strip{grid-template-columns:repeat(7,1fr);margin-bottom:4px;}
+  .cw-strip span{width:14px;height:14px;font-size:8px;line-height:1;border-radius:50%;}
+  .cw-rule{height:1px;margin-bottom:4px;}
+
+  .cw-date{justify-content:center;}
+  .cw-date .l{font-size:9px;letter-spacing:.02em;line-height:1.1;}
+
+  /* 干支：三柱横排，每柱「干支 标签」并排，整体一行 */
+  .cw-gz{
+    width:100%;
+    gap:4px;
+    padding-left:0;
+    justify-content:center;
+    align-items:center;
+  }
+  .cw-gz::before{display:none;}
+  .cw-gz-col{flex:0 0 auto;flex-direction:row;align-items:center;gap:1px;}
+  .cw-gz-col .pill{
+    writing-mode:horizontal-tb;
+    text-orientation:mixed;
+    font-size:8.5px;
+    letter-spacing:0;
+    line-height:1;
+    padding:2px 3px;
+    border-radius:2px;
+  }
+  .cw-gz-col .tag{font-size:7px;letter-spacing:0;text-indent:0;line-height:1;}
+}
+
+/* 更窄（移动端格子 ≈124px）再收一档 */
+@container (max-width: 132px){
+  .cw-top{flex:0 0 40%;}
+  .cw-day{font-size:48px;}
+  .cw-cap{font-size:8px;}
+  .cw-panel{padding:0 7px 3px;gap:4px;}
+  .cw-strip span{width:12px;height:12px;font-size:7.5px;}
+  .cw-date .l{font-size:8.5px;}
+  .cw-gz{gap:3px;}
+  .cw-gz-col .pill{font-size:8px;padding:2px 2px;}
+  .cw-gz-col .tag{font-size:6.5px;}
+}
